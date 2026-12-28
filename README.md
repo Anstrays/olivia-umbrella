@@ -26,4 +26,5 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html` to run it.
 - `ui.js`: menus, icons and upgrade cards
 - `game.js`: rules, controls and sound
 
+
 All characters are fictional.
