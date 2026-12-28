@@ -147,12 +147,13 @@ function flyCop(dt){const r=cop.fly,a=cop.air;r.t+=dt;if(cop.st=='ko'){const q=r
   if(q>=1){cop.air=0;cop.fly=0;cop.fear=0;cop.stun=1.2;cop.shove=1;sfx.land();const p=P(cop.x,1,120);burst(p.x,p.y,14,['#fff','#ffd86b'],260);shake=Math.max(shake,.25)}}
 
 /* ───────── opening: she bangs on the patrol car, he panics and drives off ───────── */
-const KN=[.62,1.17,1.72],LEAVE=2.35,TURN=2.7,GO=4,SPOT={car:.72,her:-.95,z:.3};
-const skip=()=>{if(!opening||!hero.front||scr!='play')return false;if(phT<LEAVE-.02)phT=LEAVE-.02;return true};
+const KN=[.8,1.55,2.3],LEAVE=3.05,TURN=3.4,GO=4.7,SPOT={car:.72,her:-.95,z:.3};
+// the first showing always plays in full, so a stray tap can't hide it; later ones can be cut short after the first knock
+const skip=()=>{if(!opening||!hero.front||scr!='play')return false;if(seen&&phT>KN[0]+.4&&phT<LEAVE-.02)phT=LEAVE-.02;return true};
 function scene(dt){const t=phT,m=hero.smash;
-  if(m){const n=KN.findIndex(k=>t<k+.14),k=KN[n<0?2:n],u=t-k,since=n<0?-1:n>0?t-KN[n-1]-.14:t,q=n<0||u>=0?1:u>-.12?((u+.12)/.12)**2:1-ease(cl(since/.24,0,1));
+  if(m){const n=KN.findIndex(k=>t<k+.2),k=KN[n<0?2:n],u=t-k,since=n<0?-1:n>0?t-KN[n-1]-.2:t,q=n<0||u>=0?1:u>-.12?((u+.12)/.12)**2:1-ease(cl(since/.24,0,1));
     m.a=lerp(-1.95,.02,q);m.u=lerp(-2.75,.05,q);m.lean=lerp(-.7,1,q);m.hop=n<0?0:Math.sin(cl(since/.42,0,1)*3.14);m.hit=Math.max(0,m.hit-dt*6);m.yell=Math.max(0,m.yell-dt*2.4);
-    KN.forEach((k,i)=>{if(t>=k&&m.n<=i){m.n=i+1;m.hit=1;m.yell=1;cop.bump=1;cop.fear=1;shake=.4;sfx.knock(i);setMood('angry',1.6);yell={n:i+1,t:0}}});
+    KN.forEach((k,i)=>{if(t>=k&&m.n<=i){m.n=i+1;m.hit=1;m.yell=1;cop.bump=1;cop.fear=1;shake=.4;sfx.knock(i);{const p=P(.02,SPOT.z);pop('KNOCK!',p.x+i*9,p.y-66+i*16,30,'#d5202a',[-.14,.08,-.08][i])}setMood('angry',1.6);yell={n:i+1,t:0}}});
     if(yell&&(yell.t+=dt)&&t>LEAVE+.3)yell=null}
   if(t>=LEAVE&&!cop.off){cop.off=1;cop.lane=0;cop.fear=1;sfx.screech()}
   if(cop.off){const a=t-LEAVE;cop.z=a<.75?lerp(cop.zi,1.75,ease(a/.75)**1.15):lerp(1.75,1,ease(cl((a-.75)/.8,0,1)));if(a<.6&&Math.random()<dt*50){const p=P(cop.x,cop.z);burst(p.x+rnd(-50,50),p.y,1,['#e9dfe2','#cbbcc2'],120)}
@@ -217,7 +218,7 @@ function snap(){save={mode,round,score,hp:hero.hp,max:hero.max,charge,up:{...up}
 function begin(){const n=(round-1)%10,lap=(round-1)/10|0;R=ROUNDS[n];d=cl((round-1)/9,0,1.35);const hp=Math.round(R.hp*(1+lap*.5));
   Object.assign(cop,{k:R.k,x:0,lane:0,z:5.5,zi:5.5,hp,max:hp,was:hp,sh:R.sh||0,shT:0,st:'idle',t:0,aim:0,aimX:0,rec:0,stun:0,hit:0,shove:0,lean:0,fear:0,poke:0,air:0,fly:0,gone:0,off:0,duck:0,bump:0,mad:0,ow:0});charge=Math.max(charge,60);zoom=0;
   Object.assign(hero,{z:0,h:0,ram:0,hit:0,inv:0,hurt:0,smash:null,sway:0,sv:0});opening=false;yell=null;View.place(PLACE[n]);Object.assign(um,{on:false,cd:0,hold:false,want:0});shots=[];picks=[];bits=[];pops=[];cars=cars.filter(c=>c.z<.5);haz=[];atk=null;ram=null;phase='intro';phT=0;
-  if(round==1){opening=true;cars=[];hero.x=hero.lane=SPOT.her;hero.z=SPOT.z;hero.front=1;hero.turn=1;hero.smash={a:.02,u:.05,lean:0,hop:0,hit:0,yell:0,n:seen?2:0};phT=seen?1.36:0;speed=0;cop.zi=cop.z=.36;cop.x=cop.lane=SPOT.car;cop.duck=1;zoom=.4;setMood('angry',5)}else hero.front=0;
+  if(round==1){opening=true;cars=[];hero.x=hero.lane=SPOT.her;hero.z=SPOT.z;hero.front=1;hero.turn=1;hero.smash={a:.02,u:.05,lean:0,hop:0,hit:0,yell:0,n:0};speed=0;cop.zi=cop.z=.36;cop.x=cop.lane=SPOT.car;cop.duck=1;zoom=.4;setMood('angry',5)}else hero.front=0;
   $('bname').textContent='Captain Bolt: '+R.g;banner=opening?null:{a:mode=='camp'&&n==9?'Final round':'Round '+round,b:R.b,t:0};snap();show('play')}
 function start(m,from){audio();mode=m;round=from?.round||1;score=from?.score||0;combo=0;returned=0;charge=from?.charge||0;clock=0;dist=0;stats={block:0,perfect:0,near:0,ram:0,hits:0,hurt:0,dist:0};for(const k in up)delete up[k];Object.assign(up,from?.up);hero.max=from?.max||5;hero.hp=from?.hp||hero.max;mood='calm';begin()}
 function won(){top=Math.max(top,round);store.set('round',top);if(mode=='camp'&&round==10)return over(true);hero.hp=Math.min(hero.max,hero.hp+1);const ks=Object.keys(UI.UPS).filter(k=>lv(k)<UI.UPS[k].max);const deck=[];while(deck.length<3&&ks.length)deck.push(ks.splice(Math.random()*ks.length|0,1)[0]);if(!deck.length){round++;return begin()}
