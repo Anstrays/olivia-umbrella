@@ -1,10 +1,10 @@
-# Umbrella Ricochet
+# Olivia Umbrella
 
-A three-lane running game for the browser. She has a baby on one arm, an umbrella in the other hand and a cop to catch. Dodge oncoming cars, bounce the bullets back with an umbrella, and catch the golden one to ram the cop.
+A three-lane running game for the browser. Olivia has a baby on one arm, an umbrella in her other hand and a cop to catch. Dodge oncoming cars, bounce the bullets back with an umbrella, and catch the golden one to ram the cop.
 
 **Play: https://anstrays.github.io/umbrella-ricochet/**
 
-![Umbrella Ricochet](cover.png)
+![Olivia Umbrella](cover.png)
 
 ## Controls
 
