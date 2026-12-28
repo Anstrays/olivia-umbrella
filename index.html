@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Umbrella Ricochet</title>
-<meta name="claude:search" content="Umbrella Ricochet is a three-lane running game. The heroine runs down a sunset street between houses. The player swipes left and right to dodge oncoming cars and one cop's bullets, taps to pop open a red umbrella and bounce them back, and catches a golden umbrella to ram the cop. Ten one-on-one rounds, upgrades and an endless mode. Illustrated sticker style. Also: endless runner, lane dodger, bullet parry game.">
+<meta name="claude:search" content="Umbrella Ricochet is a three-lane running game. The heroine runs across the city with a baby on her arm, from a sunset market through neon rain to a night bridge. The player swipes left and right to dodge oncoming cars and one cop's bullets, taps to pop open a red umbrella and bounce them back, and catches a golden umbrella to ram the cop. Ten one-on-one rounds, upgrades and an endless mode. Illustrated sticker style. Also: endless runner, lane dodger, bullet parry game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Run down a sunset street, dodge traffic and bounce a cop's bullets back with your umbrella. Free, plays in the browser.">
+<meta name="description" content="Run across the city with a baby on one arm, dodge traffic and bounce a cop's bullets back with your umbrella. Free, plays in the browser.">
 <link rel="canonical" href="https://anstrays.github.io/umbrella-ricochet/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://anstrays.github.io/umbrella-ricochet/">
-<meta property="og:title" content="Umbrella Ricochet"><meta property="og:description" content="Run down a sunset street, dodge traffic and bounce a cop's bullets back with your umbrella. Free, plays in the browser.">
+<meta property="og:title" content="Umbrella Ricochet"><meta property="og:description" content="Run across the city with a baby on one arm, dodge traffic and bounce a cop's bullets back with your umbrella. Free, plays in the browser.">
 <meta property="og:image" content="https://anstrays.github.io/umbrella-ricochet/cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A girl with a red umbrella and a policeman below the title Umbrella Ricochet">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,10 +23,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 button{font:700 17px/1.1 var(--body);color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid #2f63c9;outline-offset:3px}
 [hidden]{display:none!important}
+.ink *{fill:#2a1216!important;stroke:#2a1216!important;stroke-width:calc(var(--w)*2)!important;stroke-linejoin:round;stroke-dasharray:none!important;opacity:1!important}.ink text{display:none}
 .sil *{fill:#fff!important;stroke:#fff!important;stroke-width:26!important;stroke-linejoin:round;stroke-dasharray:none!important;opacity:1!important}.sil [filter]{display:none}
 
 #hud{position:fixed;inset:0;pointer-events:none;max-width:1180px;margin:auto}
 #hud button{pointer-events:auto}
+#hud>*{transition:opacity .3s}#hud.quiet>:not(#tools){opacity:0}
 #id{position:absolute;left:12px;top:10px;display:grid;grid-template-columns:auto auto;column-gap:9px;align-items:start}
 #mug{width:70px;height:70px;border-radius:50%;background:var(--red);border:4px solid #fff;overflow:hidden;grid-row:1/4}
 #mug svg{display:block;width:100%;height:100%}
@@ -119,9 +121,9 @@ h1.tape{font-size:clamp(44px,7.4vw,100px)}
 <section id="pause" class="scr panel" hidden><h2 class="tape">Paused</h2><p id="phelp"></p><div class="go"><button class="btn main" id="resume">Resume</button><button class="btn" id="quit">Quit to menu</button></div></section>
 <section id="over" class="scr panel" hidden><div id="face" aria-hidden="true"></div><h2 class="tape" id="ohead"></h2><div class="big" id="oscore"></div><p id="otext"></p><div class="go" id="ogo"></div></section>
 
-<script src="art.js?v=3"></script>
-<script src="view.js?v=3"></script>
-<script src="ui.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="art.js?v=4"></script>
+<script src="view.js?v=4"></script>
+<script src="ui.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Umbrella Ricochet
 
-A three-lane running game for the browser. Dodge oncoming cars, bounce the bullets back with an umbrella, and catch the golden one to ram the cop.
+A three-lane running game for the browser. She has a baby on one arm, an umbrella in the other hand and a cop to catch. Dodge oncoming cars, bounce the bullets back with an umbrella, and catch the golden one to ram the cop.
 
 **Play: https://anstrays.github.io/umbrella-ricochet/**
 
