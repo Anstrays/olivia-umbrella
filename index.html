@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Umbrella Ricochet</title>
+<meta name="claude:search" content="Umbrella Ricochet is a three-lane running game. The heroine runs down a sunset street between houses. The player swipes left and right to dodge oncoming cars and one cop's bullets, taps to pop open a red umbrella and bounce them back, and catches a golden umbrella to ram the cop. Ten one-on-one rounds, upgrades and an endless mode. Illustrated sticker style. Also: endless runner, lane dodger, bullet parry game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Run down a sunset street, dodge traffic and bounce a cop's bullets back with your umbrella. Free, plays in the browser.">
+<link rel="canonical" href="https://anstrays.github.io/umbrella-ricochet/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://anstrays.github.io/umbrella-ricochet/">
+<meta property="og:title" content="Umbrella Ricochet"><meta property="og:description" content="Run down a sunset street, dodge traffic and bounce a cop's bullets back with your umbrella. Free, plays in the browser.">
+<meta property="og:image" content="https://anstrays.github.io/umbrella-ricochet/cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A girl with a red umbrella and a policeman below the title Umbrella Ricochet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--plum:#33101f;--red:#d5202a;--must:#efb23c;--head:"Dela Gothic One","Arial Black",sans-serif;--body:"Golos Text",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--must);color:var(--plum);font:500 17px/1.45 var(--body);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:700 17px/1.1 var(--body);color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #2f63c9;outline-offset:3px}
+[hidden]{display:none!important}
+.sil *{fill:#fff!important;stroke:#fff!important;stroke-width:26!important;stroke-linejoin:round;stroke-dasharray:none!important;opacity:1!important}.sil [filter]{display:none}
+
+#hud{position:fixed;inset:0;pointer-events:none;max-width:1180px;margin:auto}
+#hud button{pointer-events:auto}
+#id{position:absolute;left:12px;top:10px;display:grid;grid-template-columns:auto auto;column-gap:9px;align-items:start}
+#mug{width:70px;height:70px;border-radius:50%;background:var(--red);border:4px solid #fff;overflow:hidden;grid-row:1/4}
+#mug svg{display:block;width:100%;height:100%}
+#hearts{display:flex;gap:2px}
+#hearts svg{width:20px;height:20px;overflow:visible}
+#hearts.many{height:20px;align-items:center}#hearts.many svg{width:15px;height:15px}
+#score,#wave{-webkit-text-stroke:6px #fff;paint-order:stroke fill}
+#score{font:400 25px/1.1 var(--head);font-variant-numeric:tabular-nums}
+#wave{font:800 14px/1.4 var(--body);-webkit-text-stroke-width:5px;white-space:nowrap}
+#tools{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+#tools button{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center}
+#tools svg{width:22px;height:22px}
+#boss{position:absolute;top:86px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 32px));text-align:center;font-weight:800;font-size:15px;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
+#boss div{height:20px;background:#fff;border-radius:6px;margin-top:2px;position:relative}
+#boss i,#boss u{position:absolute;left:4px;top:4px;height:12px;border-radius:3px;max-width:calc(100% - 8px);background:var(--red)}#boss u{background:#ffb52e}
+#ult{position:absolute;right:14px;bottom:14px;width:76px;height:76px;border-radius:50%;background:conic-gradient(#f5c33b calc(var(--e,0)*1%),#fff 0)}
+#ult span{position:absolute;inset:7px;border-radius:50%;background:var(--plum);display:grid;place-items:center}
+#ult svg{width:40px;height:40px}
+#ult.on span{background:var(--red)}
+@media(min-width:760px){#boss{top:12px}}
+
+.scr{position:fixed;inset:0;overflow:auto;display:grid;padding:20px}
+h1,h2{font-family:var(--head);font-weight:400;margin:0}
+.tape{display:inline-block;background:var(--red);color:#fff;padding:.2em .46em .3em;transform:rotate(-3deg);line-height:1.02;clip-path:polygon(0 6%,2% 0,30% 3%,62% 0,99% 4%,98% 34%,100% 60%,98.6% 98%,60% 95%,34% 100%,1% 96%,1.8% 62%,.4% 38%)}
+.btn{min-height:56px;padding:12px 28px;border-radius:14px;background:#fff;font-size:20px}
+.btn.main{background:var(--plum);color:#fff}
+.btn:active{transform:translateY(2px)}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+
+#title{padding:0;overflow:hidden;grid-template:minmax(0,1fr)/minmax(0,1.1fr) minmax(0,1fr);background:#efb23c;max-width:none}
+#title::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 72% 46%,#f7c65a 0 9deg,#efb23c 9deg 18deg)}
+#pic{position:relative;order:2;z-index:1}#say{z-index:2}
+#pic svg{position:absolute;bottom:0;left:50%;transform:translateX(-54%);height:min(96%,calc(50vw*1.15));overflow:visible}
+#say{position:relative;align-self:center;padding:24px 0 24px max(6vw,24px);max-width:660px}
+h1.tape{font-size:clamp(44px,7.4vw,100px)}
+#say p{font-size:clamp(17px,1.7vw,21px);margin:20px 0;max-width:27em}
+.moves{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;max-width:560px}
+.moves li{font-size:15px;line-height:1.3;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-content:center}.moves b{font-size:17px;align-self:end}
+.moves svg{width:54px;height:54px;grid-row:1/3}
+#best{font-weight:800}
+.panel{background:rgba(51,16,31,.62);color:#fff;place-content:center;justify-items:center;text-align:center;gap:18px}
+.panel h2{font-size:clamp(34px,7vw,60px)}.panel p{margin:0;font-size:19px;max-width:32em}.panel .go{justify-content:center;color:var(--plum)}.panel .btn.main{background:var(--red)}
+.big{font:400 clamp(44px,9vw,84px)/1 var(--head);font-variant-numeric:tabular-nums}
+#face svg{height:min(30vh,230px);overflow:visible}
+#deck{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:18px;color:var(--plum)}
+#deck button{background:#fff;border-radius:18px;padding:20px 16px 22px;display:grid;gap:8px;justify-items:center;align-content:start;transition:transform .15s}
+#deck button:nth-child(1){transform:rotate(-2deg)}#deck button:nth-child(3){transform:rotate(2deg)}
+#deck button:hover,#deck button:focus-visible{transform:translateY(-6px)}
+#deck svg{width:88px;height:88px}#deck b{font:400 21px/1.1 var(--head)}#deck span{font-weight:500;font-size:16px;line-height:1.35}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #title{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+ #title::before{background:repeating-conic-gradient(from 0deg at 50% 34%,#f7c65a 0 9deg,#efb23c 9deg 18deg)}
+ #pic{order:-1}#pic svg{height:min(98%,112vw);transform:translateX(-50%)}
+ #say{padding:0 20px 22px;max-width:none;background:var(--must);justify-self:stretch}
+ #say h1{margin-top:-46px;font-size:clamp(38px,11.6vw,64px)}#say p{margin:12px 0 14px}.moves{margin-top:16px;gap:10px 12px}.moves li{font-size:14px;column-gap:8px}.moves b{font-size:15px}.moves svg{width:38px;height:38px}
+}
+@media(max-width:620px){
+ #deck{grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,400px)}
+ #deck button{grid-template-columns:72px 1fr;text-align:start;justify-items:start;padding:14px;gap:2px 14px;transform:none!important}
+ #deck svg{width:68px;height:68px;grid-row:1/3}#deck b{font-size:19px;align-self:end}#deck span{font-size:15px}
+}
+@media(max-height:460px){#say p{margin:8px 0 10px;font-size:15px}h1.tape{font-size:42px}.moves{display:none}.btn{min-height:46px}.panel{gap:10px}#deck svg,#face{display:none}#deck button{padding:12px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game field: a three-lane street"></canvas>
+
+<div id="hud" hidden>
+  <div id="id"><div id="mug" aria-hidden="true"></div><div id="hearts" role="img" aria-label="Lives"></div><div id="score">0</div><div id="wave">Round 1</div></div>
+  <div id="tools">
+    <button id="mute" aria-label="Sound"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <button id="pauseb" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+  </div>
+  <div id="boss" hidden><span id="bname"></span><div><u id="bwas"></u><i id="bbar"></i></div></div>
+  <div id="ult" role="img" aria-label="Golden umbrella charge"><span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M70 18C68 38 58 56 45 67L34 56C45 43 56 32 70 18Z" fill="#f5c33b"/><path d="M75 13L28 72C21 81 10 72 17 63" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg></span></div>
+</div>
+
+<main id="title" class="scr">
+  <div id="say">
+    <h1 class="tape">Umbrella<br>Ricochet</h1>
+    <p>One cop, three lanes and oncoming traffic. Keep running, dodge the cars, and pop your umbrella to send his bullets back.</p>
+    <div class="go"><button class="btn main" id="play">Play</button><button class="btn" id="endless">Endless</button></div>
+    <p id="best" hidden></p>
+    <ul class="moves" id="moves"></ul>
+  </div>
+  <div id="pic" aria-hidden="true"></div>
+</main>
+
+<section id="cards" class="scr panel" hidden><h2 class="tape">Round won</h2><p>Pick one upgrade.</p><div id="deck"></div></section>
+<section id="pause" class="scr panel" hidden><h2 class="tape">Paused</h2><p id="phelp"></p><div class="go"><button class="btn main" id="resume">Resume</button><button class="btn" id="quit">Quit to menu</button></div></section>
+<section id="over" class="scr panel" hidden><div id="face" aria-hidden="true"></div><h2 class="tape" id="ohead"></h2><div class="big" id="oscore"></div><p id="otext"></p><div class="go" id="ogo"></div></section>
+
+<script src="art.js"></script>
+<script src="view.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
