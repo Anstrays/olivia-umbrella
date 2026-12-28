@@ -6,8 +6,10 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('umbrella.'+k))
 const touch=matchMedia('(pointer:coarse)').matches;
 
 /* ───────── sound ───────── */
-let ac,master,muted=store.get('mute',false),beat=0,nextT=0,nb;
-function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;master=ac.createGain();master.gain.value=.5;master.connect(ac.destination)}if(ac.state=='suspended')ac.resume().catch(()=>{})}
+let ac,master,cry=[],muted=store.get('mute',false),beat=0,nextT=0,nb;
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);
+  VOICE.forEach((b,i)=>ac.decodeAudioData(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,d=>{const a=d.getChannelData(0);let n=0;while(n<a.length&&Math.abs(a[n])<.03)n++;cry[i]={d,from:Math.max(0,n/d.sampleRate-.004)}},()=>{}))}
+ if(ac.state=='suspended')ac.resume().catch(()=>{})}
 function tone(f,d,{type='sine',to=f,v=.3,at=0}={}){if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d,{f=1200,q=.8,v=.3,at=0,type='bandpass',to=f}={}){if(!ac||muted)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(to,t+d);b.Q.value=q;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(a).connect(master);s.start(t,Math.random()*.5);s.stop(t+d)}
@@ -16,7 +18,8 @@ const sfx={
  ping(n,w){const f=620*Math.pow(1.0595,Math.min(n,16));tone(f*2,.26,{v:.15,type:'triangle'});tone(f*3.01,.16,{v:.07});if(w){tone(f*4,.4,{v:.12,at:.04});noise(.08,{f:5000,v:.2})}},
  hit(){tone(240,.16,{to:90,type:'square',v:.15});noise(.1,{f:500,v:.3})},hurt(){tone(300,.35,{to:70,type:'sawtooth',v:.2});noise(.2,{f:300,v:.4})},
  crash(){noise(.45,{f:900,to:200,v:.55,q:.5});tone(150,.4,{to:40,type:'square',v:.2});noise(.2,{f:4200,v:.25,at:.05})},
- knock(n){noise(.07,{f:1500+n*200,v:.6,q:1.4});tone(260,.12,{to:110,type:'square',v:.2});for(const [f,v] of [[1,.13],[2.02,.07],[3.1,.05]])tone((350+n*45)*f,.24,{to:(270+n*20)*f,type:'sawtooth',v,at:.02})},screech(){noise(.7,{f:2900,to:1500,q:7,v:.4});tone(70,.9,{to:190,type:'sawtooth',v:.14})},
+ knock(n){noise(.07,{f:1500+n*200,v:.6,q:1.4});tone(260,.12,{to:110,type:'square',v:.2})},
+ yell(n){const c=cry[n];if(!ac||muted||!c)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=c.d;g.gain.value=1.3;s.connect(g).connect(master);s.start(ac.currentTime+.04,c.from)},screech(){noise(.7,{f:2900,to:1500,q:7,v:.4});tone(70,.9,{to:190,type:'sawtooth',v:.14})},
  clank(){tone(480,.12,{type:'square',v:.09});noise(.1,{f:2600,v:.25})},move(){noise(.09,{f:900,to:1700,v:.11})},open(){noise(.07,{f:2200,v:.13})},
  pass(){noise(.4,{f:900,to:260,v:.2,q:1.2})},honk(){tone(392,.2,{type:'square',v:.045});tone(494,.2,{type:'square',v:.045})},
  gold(){for(let i=0;i<4;i++)tone(660*Math.pow(1.26,i),.3,{v:.1,at:i*.07,type:'triangle'})},
@@ -156,7 +159,7 @@ const skip=()=>{if(!opening||!hero.front||scr!='play')return false;if(seen&&phT>
 function scene(dt){const t=phT,m=hero.smash;
   if(m){const n=KN.findIndex(k=>t<k+.2),k=KN[n<0?2:n],u=t-k,since=n<0?-1:n>0?t-KN[n-1]-.2:t,q=n<0||u>=0?1:u>-.12?((u+.12)/.12)**2:1-ease(cl(since/.24,0,1));
     m.a=lerp(-1.95,.02,q);m.u=lerp(-2.75,.05,q);m.lean=lerp(-.7,1,q);m.hop=n<0?0:Math.sin(cl(since/.42,0,1)*3.14);m.hit=Math.max(0,m.hit-dt*6);m.yell=Math.max(0,m.yell-dt*2.4);
-    KN.forEach((k,i)=>{if(t>=k&&m.n<=i){m.n=i+1;m.hit=1;m.yell=1;cop.bump=1;cop.fear=1;shake=.4;sfx.knock(i);{const p=P(.02,SPOT.z);pop('KNOCK!',p.x+i*9,p.y-66+i*16,30,'#d5202a',[-.14,.08,-.08][i])}setMood('angry',1.6);yell={n:i+1,t:0}}});
+    KN.forEach((k,i)=>{if(t>=k&&m.n<=i){m.n=i+1;m.hit=1;m.yell=1;cop.bump=1;cop.fear=1;shake=.4;sfx.knock(i);sfx.yell(i);{const p=P(.02,SPOT.z);pop('KNOCK!',p.x+i*9,p.y-66+i*16,30,'#d5202a',[-.14,.08,-.08][i])}setMood('angry',1.6);yell={n:i+1,t:0}}});
     if(yell&&(yell.t+=dt)&&t>LEAVE+.3)yell=null}
   if(t>=LEAVE&&!cop.off){cop.off=1;cop.lane=0;cop.fear=1;sfx.screech()}
   if(cop.off){const a=t-LEAVE;cop.z=a<.75?lerp(cop.zi,1.75,ease(a/.75)**1.15):lerp(1.75,1,ease(cl((a-.75)/.8,0,1)));if(a<.6&&Math.random()<dt*50){const p=P(cop.x,cop.z);burst(p.x+rnd(-50,50),p.y,1,['#e9dfe2','#cbbcc2'],120)}
