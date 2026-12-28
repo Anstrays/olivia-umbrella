@@ -22,6 +22,7 @@ Red bullets can't be blocked, so dodge them. Open the umbrella at the last momen
 Plain HTML, CSS and JavaScript with no build step. Open `index.html` to run it.
 
 - `art.js`: characters, cars and props, drawn as SVG
+- `city.js`: house fronts, shops and wall paintings
 - `view.js`: canvas renderer for the street and everything on it
 - `ui.js`: menus, icons and upgrade cards
 - `game.js`: rules, controls and sound
