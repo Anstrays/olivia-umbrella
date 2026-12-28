@@ -18,5 +18,6 @@ const UI={
  mug(f){if(UI.m!=f){UI.m=f;$('mug').innerHTML=`<svg viewBox="70 40 300 300">${headArt(f)}</svg>`}}
 };
 $('pic').innerHTML=(()=>{const a=posterArt();return `<svg viewBox="0 -40 640 740"><g class="sil">${a}</g>${a}</svg>`})();
+if(!matchMedia('(pointer:coarse)').matches){UI.MOVES[0][0]='Arrow keys';UI.MOVES[1][0]='Space or click'}
 $('moves').innerHTML=UI.MOVES.map(([a,b,i])=>`<li><svg viewBox="0 0 100 100" aria-hidden="true">${i}</svg><b>${a}</b>${b}</li>`).join('');
 UI.mug('calm');

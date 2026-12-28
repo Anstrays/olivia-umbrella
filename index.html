@@ -90,6 +90,9 @@ h1.tape{font-size:clamp(44px,7.4vw,100px)}
  #deck button{grid-template-columns:72px 1fr;text-align:start;justify-items:start;padding:14px;gap:2px 14px;transform:none!important}
  #deck svg{width:68px;height:68px;grid-row:1/3}#deck b{font-size:19px;align-self:end}#deck span{font-size:15px}
 }
+@media(min-width:761px) and (max-width:1200px){#say p{max-width:22em}.moves{max-width:400px}}
+@media(min-width:1700px) and (min-height:850px){#hud,#say,.panel>*{zoom:1.25}}
+@media(min-width:2300px) and (min-height:1200px){#hud,#say,.panel>*{zoom:1.6}}
 @media(max-height:460px){#say p{margin:8px 0 10px;font-size:15px}h1.tape{font-size:42px}.moves{display:none}.btn{min-height:46px}.panel{gap:10px}#deck svg,#face{display:none}#deck button{padding:12px}}
 </style>
 </head>
@@ -121,9 +124,9 @@ h1.tape{font-size:clamp(44px,7.4vw,100px)}
 <section id="pause" class="scr panel" hidden><h2 class="tape">Paused</h2><p id="phelp"></p><div class="go"><button class="btn main" id="resume">Resume</button><button class="btn" id="quit">Quit to menu</button></div></section>
 <section id="over" class="scr panel" hidden><div id="face" aria-hidden="true"></div><h2 class="tape" id="ohead"></h2><div class="big" id="oscore"></div><p id="otext"></p><div class="go" id="ogo"></div></section>
 
-<script src="art.js?v=5"></script>
-<script src="view.js?v=5"></script>
-<script src="ui.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="art.js?v=6"></script>
+<script src="view.js?v=6"></script>
+<script src="ui.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

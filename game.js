@@ -251,8 +251,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-prev
 
 /* ───────── input ───────── */
 const cv=View.cv;let ptr=null;
-cv.addEventListener('pointerdown',e=>{if(e.button)return;audio();if(scr!='play')return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,n:0};try{cv.setPointerCapture(e.pointerId)}catch{}open();e.preventDefault()});
-cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!=ptr.id)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;if(Math.abs(dx)>=(ptr.n?52:24)&&Math.abs(dx)>Math.abs(dy)*.8){move(Math.sign(dx));ptr.x=e.clientX;ptr.y=e.clientY;if(!ptr.n&&um.on&&um.t<.22&&!um.hit){um.on=false;um.cd=0}ptr.n++;um.hold=false;um.want=0}});
+cv.addEventListener('pointerdown',e=>{if(e.button)return;audio();if(scr!='play')return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,n:0,t:0,far:0,d:0};try{cv.setPointerCapture(e.pointerId)}catch{}open();e.preventDefault()});
+// one swipe is one lane; a second lane in the same direction needs a long, slower drag, turning back works at once
+cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!=ptr.id)return;const x=e.clientX,back=ptr.n&&Math.sign(x-ptr.far)==-ptr.d&&Math.abs(x-ptr.far)>=44,dx=back?x-ptr.far:x-ptr.x,d=Math.sign(dx),now=performance.now();if(ptr.n&&(x-ptr.far)*ptr.d>0)ptr.far=x;
+  if(Math.abs(dx)<=Math.abs(e.clientY-ptr.y)*.8||!(back||(ptr.n?d==ptr.d&&Math.abs(dx)>=110&&now-ptr.t>=220:Math.abs(dx)>=24)))return;
+  move(d);ptr.x=ptr.far=x;ptr.y=e.clientY;ptr.d=d;ptr.t=now;if(!ptr.n&&um.on&&um.t<.22&&!um.hit){um.on=false;um.cd=0}ptr.n++;um.hold=false;um.want=0});
 const lift=e=>{if(ptr&&e.pointerId==ptr.id){ptr=null;um.hold=false}};cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.code;
   if(k=='KeyM'&&!e.repeat)return mute();if((k=='KeyP'||k=='Escape')&&!e.repeat&&(scr=='play'||scr=='pause'))return pause();if(scr!='play')return;
